@@ -1,6 +1,11 @@
 import { Request, Response } from "express";
 import { loginSchema, registerSchema } from "./auth.schema";
-import { loginUser, registerUser } from "./auth.service";
+import {
+  loginUser,
+  registerUser,
+  forgotPassword,
+  resetPassword,
+} from "./auth.service";
 
 export const registerHandler = async (req: Request, res: Response) => {
   const parsed = registerSchema.safeParse(req.body);
@@ -46,4 +51,22 @@ export const loginHandler = async (req: Request, res: Response) => {
 export const logoutHandler = async (req: Request, res: Response) => {
   res.clearCookie("token");
   res.status(200).json({ success: true, message: "Logged out successfully" });
+};
+
+export const forgotPasswordHandler = async (req: Request, res: Response) => {
+  const { email } = req.body;
+
+  await forgotPassword(email);
+  res.status(200).json({
+    success: true,
+    message: "Password reset email sent if user exists",
+  });
+};
+
+export const resetPasswordHandler = async (req: Request, res: Response) => {
+  const { token, newPassword } = req.body;
+  await resetPassword(token, newPassword);
+  res
+    .status(200)
+    .json({ success: true, message: "Password has been reset successfully" });
 };
